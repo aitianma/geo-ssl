@@ -1,0 +1,20 @@
+{
+  "seed": 42,
+  "n_regions": 800,
+  "n_states": 10,
+  "coordinate_system": "lon/lat (continental US)",
+  "knn_k": 8,
+  "modalities": {
+    "climate": 3,
+    "pollution": 3,
+    "sociodemographic": 3
+  },
+  "total_feature_dim": 9,
+  "n_targets": 2,
+  "n_edges": 7436,
+  "missingness": {
+    "enabled": true,
+    "modality": "pollution",
+    "fraction_actual": 0.2963
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "seed": 42,
+  "split": {
+    "train": 560,
+    "val": 80,
+    "test": 160
+  },
+  "results": {
+    "kNN (k=5)": {
+      "target_1_rmse": 0.8445,
+      "target_1_r2": 0.3554,
+      "target_2_rmse": 0.428,
+      "target_2_r2": 0.8512
+    },
+    "IDW (p=2)": {
+      "target_1_rmse": 0.8326,
+      "target_1_r2": 0.3735,
+      "target_2_rmse": 0.4998,
+      "target_2_r2": 0.797
+    },
+    "GNN-SSL + Ridge (a=0.01)": {
+      "target_1_rmse": 0.4374,
+      "target_1_r2": 0.8271,
+      "target_2_rmse": 0.3886,
+      "target_2_r2": 0.8773
+    },
+    "GNN-SSL + MLP (h=64)": {
+      "target_1_rmse": 0.7566,
+      "target_1_r2": 0.4826,
+      "target_2_rmse": 0.4008,
+      "target_2_r2": 0.8695
+    }
+  }
+}

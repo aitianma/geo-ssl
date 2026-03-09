@@ -1,0 +1,90 @@
+# ============================================================
+#  Geo-SSL  —  Default configuration
+# ============================================================
+#  All seeds, hyperparameters, and paths needed to reproduce
+#  the reported results are listed here.
+# ============================================================
+
+seed: 42
+
+# ----- Part A: Synthetic Data Generation --------------------
+data:
+  n_regions: 800
+  n_states: 10                  # hierarchical grouping via k-means
+  knn_k: 8                     # edges: k-NN in Euclidean coord space
+
+  # Gaussian Process (RBF kernel) for spatial fields
+  # Length scale ~15 degrees covers regional correlation in lon/lat space
+  gp_length_scale: 15.0
+  gp_noise_std: 0.05
+
+  # Modality definitions  (name -> n_features)
+  modalities:
+    climate: 3                  # temperature, precipitation, wind speed
+    pollution: 3                # PM2.5, NO2, O3
+    sociodemographic: 3         # population density, income, median age
+
+  # Regression targets
+  n_targets: 2
+  target_noise_std: 0.3
+  spatial_field_weight: 1.0
+  modality_effect_weight: 0.5
+
+  # Structured missingness
+  missingness:
+    enabled: true
+    modality: pollution         # which modality has structured gaps
+    fraction: 0.30              # target fraction of missing regions
+    spatial_bias: true          # bias missingness toward the periphery
+
+  out_dir: "outputs/data"
+
+# ----- Part B: Self-Supervised Model ------------------------
+model:
+  encoder:
+    type: "GraphSAGE"           # GCN | GraphSAGE
+    hidden_dim: 128
+    embedding_dim: 64           # split evenly across modalities
+    num_layers: 2
+    dropout: 0.1
+
+  decoder:
+    hidden_dim: 64
+    num_layers: 2
+
+  corruption:
+    feature_mask_rate: 0.3      # fraction of dims masked per node
+    modality_mask_rate: 0.2     # fraction of nodes with whole modality masked
+    noise_std: 0.0              # additive Gaussian noise (0 = off)
+
+# ----- Training ---------------------------------------------
+training:
+  epochs: 200
+  lr: 0.001
+  weight_decay: 1.0e-5
+  loss: "huber"                 # mse | huber
+  huber_delta: 1.0
+  patience: 20                  # early-stopping patience
+  checkpoint_dir: "outputs/checkpoints"
+  log_every: 10
+
+# ----- Part C: Downstream Evaluation -----------------------
+evaluation:
+  test_fraction: 0.20
+  val_fraction: 0.10
+  stratify_by_state: true
+
+  predictors:                   # embedding-based
+    - type: "ridge"
+      alpha: 1.0
+    - type: "mlp"
+      hidden_dim: 64
+      max_iter: 500
+
+  baselines:                    # coordinate-only (no embeddings)
+    - type: "knn"
+      k: 5
+    - type: "idw"
+      power: 2
+
+  output_dir: "outputs/eval"
